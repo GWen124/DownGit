@@ -123,10 +123,10 @@ npm test
 ```text
 index.html                 页面语义结构、在线字体与静态图标
 app/
-  app.js                   主题、输入、选项、分享链接、进度与任务控制
+  main.js                  主题、输入、选项、分享链接、进度与任务控制
   github-url.js             纯函数：GitHub 地址解析、分享链接编解码
   downloader.js             下载引擎：ref 解析、Git Trees、并发下载、ZIP、安全与错误映射
-  site.css                  黑白双主题设计令牌与响应式样式
+  style.css                 黑白双主题设计令牌与响应式样式
 lib/
   jszip.min.js              本地内置的 JSZip 3.10.1（MIT / GPLv3）
   jszip.LICENSE.markdown    JSZip 完整许可文本
