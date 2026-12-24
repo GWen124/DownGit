@@ -1,43 +1,234 @@
 <!DOCTYPE html>
-<html ng-app="downGit">
+<html lang="zh-CN" data-theme="light">
 <head>
-    
-    <!-------------------------------- META -------------------------------->
-    
-    <meta charset="utf-8"/>
-    <meta name="keywords" content="GitHub Directory Link, GitHub Directory, Github Link, GitHub Directory Download, GitHub, Download"/>
-    <meta name="description" content="Create GitHub Directory Download Link"/>
-    <meta name="author" content="Minhas Kamal"/>
-    
-    
-    <title>DownGit</title>
-    <link rel="icon" type="image/ico" href="res/images/downgit.png">
-    
-    
-    <!-------------------------------- LINK -------------------------------->
-    
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous" />
-    <link href="lib/angular-toastr(2.0.0).min.css" rel="stylesheet"/>
-    
-    <link href="app/site.css" rel="stylesheet" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DownGit — 把 GitHub 文件与目录打包成 ZIP</title>
+    <meta name="description" content="粘贴 GitHub 仓库、目录或单个文件的链接，在浏览器内直接打包下载为 ZIP，也可以生成打开即下载的分享链接。">
+    <meta name="keywords" content="DownGit, GitHub 目录下载, GitHub 文件下载, GitHub ZIP, 仓库打包">
+    <meta name="author" content="GWen124">
+    <meta name="theme-color" content="#f4f3ef">
+    <meta property="og:title" content="DownGit — 把 GitHub 的任意角落，打包带走。">
+    <meta property="og:description" content="粘贴 GitHub 文件或目录链接，一键打包为 ZIP。无需登录，简单直接。">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="res/favicon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="app/site.css">
+
+    <script>
+        (function () {
+            var theme = 'light';
+            try {
+                var saved = localStorage.getItem('downgit-theme');
+                if (saved === 'dark' || saved === 'light') {
+                    theme = saved;
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = 'dark';
+                }
+            } catch (error) {
+                // Storage can be unavailable in private browsing; light is a safe default.
+            }
+            document.documentElement.dataset.theme = theme;
+        }());
+    </script>
 </head>
 <body>
-    
-    <div ng-view class=""></div>
-    
-    
-    <!------------------------------- SCRIPT ------------------------------>
-    
-    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.6/angular.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.6/angular-route.min.js"></script>
-    <script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
-    <script src="lib/angular-toastr(2.0.0).tpls.min.js"></script>
-    <script src="https://cdn.rawgit.com/Stuk/jszip/v3.0.0/dist/jszip.min.js"></script>
-    <script src="lib/filesaver.min.js"></script>
+    <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <script src="app/app.js"></script>
-    <script src="app/home/home.js"></script>
-    <script src="app/home/down-git.js"></script>
+    <div class="page">
+        <header class="site-header">
+            <a class="brand" href="./" aria-label="DownGit 首页">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 4v12"></path>
+                        <path d="m7 11 5 5 5-5"></path>
+                        <path d="M5 20h14"></path>
+                    </svg>
+                </span>
+                <span class="brand-name">DownGit</span>
+            </a>
+
+            <nav class="header-actions" aria-label="页面工具">
+                <a class="icon-button" href="https://github.com/GWen124/DownGit" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看源码" title="GitHub 源码">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.2 4.8 18.2 5.1 18.2 5.1c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"></path>
+                    </svg>
+                </a>
+                <button class="icon-button" id="themeToggle" type="button" aria-label="切换到深色主题" title="切换主题">
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.8 14.2A8.6 8.6 0 0 1 9.8 3.2 8.6 8.6 0 1 0 20.8 14.2Z"></path>
+                    </svg>
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3.7"></circle>
+                        <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"></path>
+                    </svg>
+                </button>
+            </nav>
+        </header>
+
+        <main class="main-content" id="main">
+            <section class="hero" aria-labelledby="hero-title">
+                <p class="eyebrow">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    <span>GITHUB</span>
+                    <span class="eyebrow-arrow" aria-hidden="true">→</span>
+                    <span>ZIP</span>
+                    <span class="eyebrow-divider" aria-hidden="true"></span>
+                    <span class="eyebrow-cn">浏览器内完成</span>
+                </p>
+
+                <h1 id="hero-title">
+                    <span class="title-line"><span class="title-nowrap">把 GitHub 的</span><span class="title-nowrap">任意角落，</span></span>
+                    <span class="title-accent">打包带走。</span>
+                </h1>
+
+                <p class="lede">粘贴仓库、目录或单个文件的链接，一键生成 ZIP。<br class="lede-break">无需登录，简单直接。</p>
+
+                <div class="composer">
+                    <form id="downloadForm" class="composer-form" aria-busy="false" novalidate>
+                        <div class="url-field" id="urlField">
+                            <svg class="url-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10 13.5a4.5 4.5 0 0 0 6.4.2l2.4-2.4a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"></path>
+                                <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.2l-2.4 2.4a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"></path>
+                            </svg>
+                            <label class="sr-only" for="urlInput">GitHub 链接</label>
+                            <input id="urlInput" name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/owner/repo/tree/main/path" aria-describedby="urlHint">
+                            <button class="field-action" id="pasteBtn" type="button" title="从剪贴板粘贴">粘贴</button>
+                            <button class="field-action field-clear" id="clearBtn" type="button" aria-label="清空链接" title="清空" hidden>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"></path></svg>
+                            </button>
+                        </div>
+
+                        <p class="url-hint" id="urlHint" data-state="idle" aria-live="polite">支持 <code>github.com</code> 仓库、<code>/tree/</code> 目录与 <code>/blob/</code> 文件链接</p>
+
+                        <div class="actions">
+                            <button class="btn btn-primary" id="downloadBtn" type="submit">
+                                <span>下载 ZIP</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 4v11"></path>
+                                    <path d="m7.5 10.5 4.5 4.5 4.5-4.5"></path>
+                                    <path d="M5 19.5h14"></path>
+                                </svg>
+                            </button>
+                            <button class="btn btn-secondary" id="createLinkBtn" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10 13.5a4.5 4.5 0 0 0 6.4.2l2.4-2.4a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"></path>
+                                    <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.2l-2.4 2.4a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"></path>
+                                </svg>
+                                <span>生成分享链接</span>
+                            </button>
+                        </div>
+
+                        <details class="options" id="options">
+                            <summary>
+                                <span class="options-title">下载选项</span>
+                                <span class="options-summary" id="optionsSummary">默认 ZIP 名称 · 保留顶层文件夹</span>
+                                <svg class="options-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                            </summary>
+                            <div class="options-body">
+                                <label class="field">
+                                    <span class="field-label">ZIP 文件名 <small>可选</small></span>
+                                    <input id="zipName" name="zipName" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="默认使用目录或文件名">
+                                </label>
+                                <div class="field folder-field">
+                                    <div class="switch-row">
+                                        <label class="switch-label" for="includeRoot">保留顶层文件夹</label>
+                                        <label class="switch">
+                                            <input id="includeRoot" type="checkbox" checked>
+                                            <span class="switch-track" aria-hidden="true"></span>
+                                        </label>
+                                    </div>
+                                    <label class="sr-only" for="rootName">顶层文件夹名称</label>
+                                    <input id="rootName" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="默认使用目录名" disabled>
+                                </div>
+                                <p class="options-note">重命名与顶层文件夹仅作用于目录下载；整个仓库会直接交由 GitHub 生成归档。</p>
+                            </div>
+                        </details>
+                    </form>
+                </div>
+
+                <section class="result-panel" id="linkPanel" aria-labelledby="linkPanelTitle" hidden>
+                    <div class="result-head">
+                        <span class="result-title" id="linkPanelTitle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.2l2.4-2.4a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"></path><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.2l-2.4 2.4a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"></path></svg>
+                            分享链接已生成
+                        </span>
+                        <span class="result-meta">打开即自动下载</span>
+                    </div>
+                    <div class="copy-row">
+                        <label class="sr-only" for="shareLinkOutput">生成的 DownGit 分享链接</label>
+                        <input id="shareLinkOutput" type="text" readonly spellcheck="false">
+                        <button class="btn btn-copy" id="copyLinkBtn" type="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            <span id="copyLabel">复制</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="status-panel" id="statusPanel" data-state="working" aria-live="polite" hidden>
+                    <div class="status-main">
+                        <span class="status-symbol" aria-hidden="true">
+                            <svg class="symbol symbol-progress" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" opacity=".22"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+                            <svg class="symbol symbol-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 12.5 3.6 3.6 7.4-8"></path></svg>
+                            <svg class="symbol symbol-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 7.5v5.5"></path><path d="M12 16.6v.1"></path></svg>
+                        </span>
+                        <div class="status-copy">
+                            <p class="status-title" id="statusTitle">正在解析链接</p>
+                            <p class="status-detail" id="statusDetail">确认仓库、分支与文件位置…</p>
+                        </div>
+                        <button class="status-cancel" id="cancelBtn" type="button">取消</button>
+                    </div>
+                    <div class="progress-track" id="progressTrack" role="progressbar" aria-label="下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-indeterminate="true"><div class="progress-bar" id="progressBar"></div></div>
+                    <div class="status-foot" id="statusFoot">
+                        <span id="statusCount"></span>
+                        <span id="statusPercent"></span>
+                    </div>
+                    <div class="status-actions" id="errorActions" hidden>
+                        <button class="btn btn-retry" id="retryBtn" type="button">重试</button>
+                        <button class="btn btn-dismiss" id="dismissBtn" type="button">关闭</button>
+                    </div>
+                </section>
+            </section>
+
+            <section class="steps" aria-label="使用步骤">
+                <div class="step">
+                    <span class="step-number">01</span>
+                    <div class="step-copy">
+                        <h2>粘贴链接</h2>
+                        <p>从 GitHub 复制仓库、目录或文件页面地址。</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">02</span>
+                    <div class="step-copy">
+                        <h2>浏览器内打包</h2>
+                        <p>自动解析分支与路径，实时显示打包进度。</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">03</span>
+                    <div class="step-copy">
+                        <h2>保存或分享</h2>
+                        <p>保存 ZIP，或分享打开即自动下载的链接。</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>基于 <a href="https://github.com/MinhasKamal/DownGit" target="_blank" rel="noopener noreferrer">Minhas Kamal 的 DownGit</a> 改进</p>
+            <p class="footer-links"><a href="https://github.com/GWen124/DownGit" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true">·</span><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer">MIT License</a></p>
+        </footer>
+    </div>
+
+    <noscript>
+        <div class="noscript">DownGit 需要在浏览器中启用 JavaScript 才能读取 GitHub 文件并生成 ZIP。</div>
+    </noscript>
+
+    <script src="lib/jszip.min.js" defer></script>
+    <script type="module" src="app/app.js"></script>
 </body>
 </html>
